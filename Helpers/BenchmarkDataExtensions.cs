@@ -16,32 +16,34 @@ Max Frame Time: {3} ms
 Average Frame Time: {4} ms";
 
         const string BlockTableTemplate = 
-@" Blocks &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;  |  Total Time &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;  | Total Pecentage &nbsp;&nbsp;&nbsp;&nbsp;   
- :----------|:--------------|:-----------------
+@" Block &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | Repeats &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; |  Total Time &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;  | Pecentage &nbsp;&nbsp;&nbsp;&nbsp;   
+ :----------|:--------------|:--------------|:-----------------
 ";
         const string BlockTableEntryTemplate = 
-@"| {0} | {1}ms | {2}% |  
+@"| {0} | {1} | {2}ms | {3}% |  
 ";
         const string BlockInfoTemplate = 
 @"**{0}**    
-Min:        {1}ms  
-Max:        {2}ms  
-Average:    {3}ms  
-Percent:    {4}%
+Repeats:        {1}  
+Min:            {2}ms  
+Max:            {3}ms  
+Average:        {4}ms  
+Total Time:     {5}ms  
+Total Percent:  {6}%
 
 ";
 
         const int DecimalPlaces = 3;
         public static string ToFancyString(this BenchmarkData data)
         {
-            var orderedTimedBlocks = data.TimedBlocks
-                .OrderByDescending(x => x.Value.Sum(y => y.TotalTime.TotalMilliseconds));
-            
             // Main info
             var frameDurations = data.Frames
                 .Select(x => x.timespan)
-                .Where(x => x.Milliseconds > 0)
+                .Where(x => x.TotalMilliseconds > 0)
                 .ToArray();
+            
+            var timedBlocksDescending = data.TimedBlocks
+                .OrderByDescending(x => x.Value.Sum(y => y.TotalTime.TotalMilliseconds));
             
             StringBuilder mainInfoBuilder = new StringBuilder("### Benchmark Info\n");
             mainInfoBuilder.AppendFormat(DataTemplate, data.TotalBenchmarkTimespan.ToString("g"), frameDurations.Length, 
@@ -53,16 +55,19 @@ Percent:    {4}%
             
             StringBuilder blockShortListTimes = new StringBuilder(BlockTableTemplate);
             StringBuilder blockInfoList = new StringBuilder("### Block Infos\n");
-            foreach(var group in orderedTimedBlocks)
+            foreach(var group in timedBlocksDescending)
             {
-                var totalMilliseconds = group.Value.Select(x => x.TotalTime.TotalMilliseconds).ToArray();
-                double min = Math.Round(totalMilliseconds.Min(), DecimalPlaces);
-                double max = Math.Round(totalMilliseconds.Max(), DecimalPlaces);
-                double avg = Math.Round(totalMilliseconds.Average(), DecimalPlaces);
-                double groupTotal = Math.Round(totalMilliseconds.Sum(), DecimalPlaces);
-                double percent = Math.Round(groupTotal / data.TotalBenchmarkTimespan.TotalMilliseconds * 100, 1);
-                blockShortListTimes.AppendFormat(BlockTableEntryTemplate, group.Key, groupTotal, percent);
-                blockInfoList.AppendFormat(BlockInfoTemplate, group.Key, min, max, avg, percent);
+                var totalGroupMilliseconds = group.Value.Select(x => x.TotalTime.TotalMilliseconds).ToArray();
+                double minRounded = Math.Round(totalGroupMilliseconds.Min(), DecimalPlaces);
+                double maxRounded = Math.Round(totalGroupMilliseconds.Max(), DecimalPlaces);
+                double avgRounded = Math.Round(totalGroupMilliseconds.Average(), DecimalPlaces);
+                double groupSum = totalGroupMilliseconds.Sum();
+                double percent = groupSum / data.TotalBenchmarkTimespan.TotalMilliseconds * 1000;
+                int timesRan = group.Value.Count;
+                double percentRounded = Math.Round(percent, 1);
+                double groupSumRounded = Math.Round(groupSum, DecimalPlaces);
+                blockShortListTimes.AppendFormat(BlockTableEntryTemplate, group.Key, timesRan, groupSumRounded, percentRounded);
+                blockInfoList.AppendFormat(BlockInfoTemplate, group.Key, timesRan, minRounded, maxRounded, avgRounded, groupSumRounded, percentRounded);
                 hasBlocks = true;
             }
 
