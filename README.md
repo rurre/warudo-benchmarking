@@ -19,3 +19,5 @@ This starts a timer until an `End Timed Block` node with the same name is encoun
 
 > [!Note]
 > If a benchmark is not running, the `Being Timed Block` and `End Timed Block` nodes don't do anything so, you can use them as passthrough nodes.
+
+This plugin can also be found on the [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3680404292).
