@@ -10,20 +10,30 @@ namespace Pumkin.Benchmarking.Nodes
         [DataInput][Label("Benchmarker")]
         public BenchmarkingAsset benchmarker;
 
+        public override void OnCreate()
+        {
+            base.OnCreate();
+            var existingBenchmarkers = Context.OpenedScene.GetAssets<BenchmarkingAsset>();
+            if(existingBenchmarkers.Count != 0)
+                Owner.SetDataInput(nameof(benchmarker), existingBenchmarkers[0], true);
+        }
+        
         [Trigger][Label("Select or Create")]
         [Description("A benchmarker asset is required to use this node.")]
         [HiddenIf(nameof(benchmarker), Is.NonNull)]
         void SelectOrCreateBenchmarker()
         {
-            benchmarker = Context.OpenedScene.GetOrAddAsset<BenchmarkingAsset>();
-            Owner.Broadcast();
-        }
-
-        public override void OnCreate()
-        {
-            base.OnCreate();
-            benchmarker = Context.OpenedScene.GetOrAddAsset<BenchmarkingAsset>();
-            Owner.Broadcast();
+            var existingBenchmarkers = Context.OpenedScene.GetAssets<BenchmarkingAsset>();
+            if(existingBenchmarkers.Count != 0)
+            {
+                benchmarker = existingBenchmarkers[0];
+                Owner.BroadcastDataInput(nameof(benchmarker));
+                return;
+            }
+            
+            benchmarker = Context.OpenedScene.AddAsset<BenchmarkingAsset>();
+            Owner.BroadcastDataInput(nameof(benchmarker));
+            Context.Service.BroadcastOpenedScene();
         }
     }
 }
