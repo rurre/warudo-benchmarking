@@ -7,10 +7,10 @@ namespace Pumkin.Benchmarking
 {
     [PluginType(Id = "3ef4e384-9c8e-431e-af77-e15c912302ab", 
         Author = "Pumkin",
-        Description = "A plugin for benchmarking Warudo nodes",
+        Description = "A plugin for benchmarking Warudo blueprints using timed block nodes.",
         Version = "1.0.0",
-        AssetTypes =  new Type[] { typeof(BenchmarkingAsset) },
-        NodeTypes = new Type[] { typeof(BeginBenchmarkingNode), typeof(EndBenchmarkingNode), typeof(BeginTimedBlockNode), typeof(EndTimedBlockNode) })]
+        NodeTypes = new Type[] { typeof(BeginBenchmarkingNode), typeof(EndBenchmarkingNode), typeof(BeginTimedBlockNode), typeof(EndTimedBlockNode) },
+        AssetTypes =  new Type[] { typeof(BenchmarkingAsset) })]
     public class BenchmarkingPlugin : Plugin
     {
         

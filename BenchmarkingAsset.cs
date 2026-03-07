@@ -24,15 +24,33 @@ namespace Pumkin.Benchmarking
         bool endBenchmarkingThisFrame;
         bool wasBegunThisFrame;
 
-        [Label("Being Benchmarking")]
+        #region UI
+        
+        // Idk why [HiddenIf("_isBenchmarking", Is.True)] doesn't work
+        bool _HideBeginBenchmarkButton() => _isBenchmarking;
+        bool _HideEndBenchmarkButton() => !_isBenchmarking;
+        
+        [Markdown]
+        [Transient]
+        [DataInput]
+        string lastBenchmarkDataString = "Once a benchmark is complete, its results will appear here.";
+        
+        #endregion
+
+        [Label("Being Benchmark")]
         [HiddenIf(nameof(_HideBeginBenchmarkButton))]
-        [Trigger]
+        [Trigger(-1)]
         public void BeginBenchmarking()
         {
             if(IsBenchmarking)
                 return;
             SetActive(true);
             IsBenchmarking = true;
+            
+            Context.Service.Toast(ToastSeverity.Info, "Starting Benchmark", "Once stopped, results can be seen in the Benchmarking asset.");
+
+            lastBenchmarkDataString = "Benchmark running. Stop it to see the results here.";
+            BroadcastDataInput(nameof(lastBenchmarkDataString));
             
             benchmarkStopwatch = Stopwatch.StartNew();
             currentData = new BenchmarkData();
@@ -42,7 +60,7 @@ namespace Pumkin.Benchmarking
 
         [Label("End Benchmarking")]
         [HiddenIf(nameof(_HideEndBenchmarkButton))]
-        [Trigger]
+        [Trigger(-1)]
         public void EndBenchmarking()
         {
             if(!IsBenchmarking)
@@ -129,18 +147,5 @@ namespace Pumkin.Benchmarking
 
             currentData = null;
         }
-
-        #region UI
-        
-        // Idk why [HiddenIf("_isBenchmarking", Is.True)] doesn't work
-        bool _HideBeginBenchmarkButton() => _isBenchmarking;
-        bool _HideEndBenchmarkButton() => !_isBenchmarking;
-        
-        [Markdown]
-        [Transient]
-        [DataInput]
-        string lastBenchmarkDataString = "Last benchmark data will appear here";
-        
-        #endregion
     }
 }
