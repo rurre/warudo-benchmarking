@@ -8,8 +8,8 @@ namespace Pumkin.Benchmarking.Nodes
         Title = "Begin Benchmarking")]
     public class BeginBenchmarkingNode : Node
     {
-        [Label("Benchmarker")][DataInput]
-        BenchmarkingAsset benchmarker;
+        [Mixin]
+        BenchmarkAssetPickerMixin benchmarkerMixin;
 
         [FlowOutput][Label("Exit")] 
         Continuation exit;
@@ -17,7 +17,7 @@ namespace Pumkin.Benchmarking.Nodes
         [FlowInput][Label("Enter")]
         Continuation OnEnter()
         {
-            benchmarker?.BeginBenchmarking();
+            benchmarkerMixin.benchmarker?.BeginBenchmarking();
             return exit;
         }
     }

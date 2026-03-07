@@ -9,18 +9,22 @@ namespace Pumkin.Benchmarking.Nodes
         Title = "End Timed Block")]
     public class EndTimedBlockNode : Node
     {
-        [DataInput][Label("Benchmarker")] BenchmarkingAsset benchmarker;
-        [DataInput][Label("Block Name")] public string blockName;
+        [Mixin]
+        BenchmarkAssetPickerMixin benchmarkerMixin;
+        
+        [DataInput][Label("Block Name")] 
+        public string blockName;
 
-        [FlowOutput][Label("Exit")]Continuation exit;
+        [FlowOutput][Label("Exit")]
+        Continuation exit;
         
         [FlowInput][Label("Enter")]
         Continuation OnEnter()
         {
-            if(benchmarker == null)
+            if(benchmarkerMixin.benchmarker == null)
                 return exit;
             
-            benchmarker.EndTimedBlock(blockName);
+            benchmarkerMixin.benchmarker?.EndTimedBlock(blockName);
             return exit;
         }
     }

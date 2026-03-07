@@ -1,4 +1,3 @@
-using UnityEngine;
 using Warudo.Core.Attributes;
 using Warudo.Core.Graphs;
 
@@ -9,17 +8,21 @@ namespace Pumkin.Benchmarking.Nodes
         Title = "Begin Timed Block")]
     public class BeginTimedBlockNode : Node
     {
-        [DataInput][Label("Benchmarker")] BenchmarkingAsset benchmarker;
-        [DataInput][Label("Block Name")] public string blockName;
+        [Mixin]
+        BenchmarkAssetPickerMixin benchmarkerMixin;
+        
+        [DataInput][Label("Block Name")] 
+        public string blockName;
 
-        [FlowOutput][Label("Exit")]Continuation exit;
+        [FlowOutput][Label("Exit")]
+        Continuation exit;
 
         [FlowInput][Label("Enter")]
         Continuation OnEnter()
         {
-            if(benchmarker == null)
+            if(benchmarkerMixin.benchmarker == null)
                 return exit;
-            benchmarker.BeginTimedBlock(blockName);
+            benchmarkerMixin.benchmarker.BeginTimedBlock(blockName);
             return exit;
         }
     }
